@@ -1751,10 +1751,13 @@ function renderInsights(rows){
 
 let WEEKLY_MODE='money';
 function getWeekStart(d){
-  const dt=new Date(d);const day=dt.getDay();
+  // Usar UTC para evitar desfases por cambio de horario (DST).
+  // México cambia en nov y los timestamps en hora local no coinciden con el loop WEEK_MS.
+  const dt=new Date(d);
+  const day=dt.getUTCDay();
   const diff=day===0?-6:1-day;
-  dt.setDate(dt.getDate()+diff);dt.setHours(0,0,0,0);
-  return dt;
+  const ms=Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate()+diff);
+  return new Date(ms);
 }
 function renderWeekly(){
   const rows=ALL_ROWS;if(!rows.length)return;
